@@ -382,7 +382,7 @@ require("occurrence").setup({
 
 For more on defining custom operators, see [Custom Operators](#custom-operators).
 
-### Disposing after operators
+## Disposing after operators
 
 By default, occurrence mode exits as soon as an operator completes
 (`dispose_after_operator = true`). Individual operators can override this with

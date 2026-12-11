@@ -9,7 +9,10 @@ runs:
   using: "composite"
   steps:
     - name: Generate vimdoc with panvimdoc
-      uses: kdheepak/panvimdoc@main
+      # Keep in sync with PANVIMDOC_VERSION in the Makefile. A new version can
+      # render the vimdoc differently, so regenerate it (`make doc`) when
+      # changing this.
+      uses: kdheepak/panvimdoc@v6.2.0
       with:
         # Must match the Makefile's `--project-name` (occurrence) and
         # `--vim-version` (NVIM >= 0.10.0) so this regenerates the tracked
