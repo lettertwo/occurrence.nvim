@@ -24,4 +24,16 @@ function M.buffer(content, filetype)
   return buf
 end
 
+-- The full `:h event-args` an autocmd callback should receive, given the
+-- fields a test cares about. Neovim 0.13 added `win` to every callback, so
+-- tests comparing the whole table need it there and only there.
+---@param fields table
+---@return table
+function M.event_args(fields)
+  if vim.fn.has("nvim-0.13") == 1 then
+    fields.win = vim.api.nvim_get_current_win()
+  end
+  return fields
+end
+
 return M

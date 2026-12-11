@@ -744,22 +744,28 @@ describe("integration tests", function()
       -- Verify mode change events were triggered
       assert.spy(listener).was_called_at_least(2)
       -- should've been called first to enter operator-pending mode
-      assert.is_same(listener.calls[1].vals[1], {
-        buf = bufnr,
-        event = "ModeChanged",
-        file = "",
-        id = listener_id,
-        match = "n:no",
-      })
+      assert.is_same(
+        listener.calls[1].vals[1],
+        util.event_args({
+          buf = bufnr,
+          event = "ModeChanged",
+          file = "",
+          id = listener_id,
+          match = "n:no",
+        })
+      )
 
       -- should've been called last to enter normal mode
-      assert.is_same(listener.calls[#listener.calls].vals[1], {
-        buf = bufnr,
-        event = "ModeChanged",
-        file = "",
-        id = listener_id,
-        match = "no:n",
-      })
+      assert.is_same(
+        listener.calls[#listener.calls].vals[1],
+        util.event_args({
+          buf = bufnr,
+          event = "ModeChanged",
+          file = "",
+          id = listener_id,
+          match = "no:n",
+        })
+      )
 
       listener:clear()
 
@@ -819,22 +825,28 @@ describe("integration tests", function()
       -- Verify mode change events were triggered
       assert.spy(listener).was_called_at_least(2)
       -- should've been called first to enter operator-pending mode
-      assert.is_same(listener.calls[1].vals[1], {
-        buf = bufnr,
-        event = "ModeChanged",
-        file = "",
-        id = listener_id,
-        match = "n:no",
-      })
+      assert.is_same(
+        listener.calls[1].vals[1],
+        util.event_args({
+          buf = bufnr,
+          event = "ModeChanged",
+          file = "",
+          id = listener_id,
+          match = "n:no",
+        })
+      )
 
       -- should've been called last to enter normal mode
-      assert.is_same(listener.calls[#listener.calls].vals[1], {
-        buf = bufnr,
-        event = "ModeChanged",
-        file = "",
-        id = listener_id,
-        match = "no:n",
-      })
+      assert.is_same(
+        listener.calls[#listener.calls].vals[1],
+        util.event_args({
+          buf = bufnr,
+          event = "ModeChanged",
+          file = "",
+          id = listener_id,
+          match = "no:n",
+        })
+      )
 
       listener:clear()
       feedkeys("<Esc>") -- This should have no effect since operator modification was already cancelled.
