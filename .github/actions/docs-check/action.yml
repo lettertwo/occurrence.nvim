@@ -37,20 +37,13 @@ runs:
       id: check_docs
       shell: bash
       run: |
-        # Check if there are any changes
-        if git diff --quiet doc/; then
+        # The "Last change: YYYY Month DD" line differs whenever the docs were
+        # generated on another day, so it does not count as a change.
+        changes=$(git diff -I 'Last change:' -- doc/)
+        if [ -z "$changes" ]; then
           echo "has_changes=false" >> $GITHUB_OUTPUT
-          echo "No documentation changes"
+          echo "No meaningful documentation changes"
         else
-          # Check if only the timestamp line changed
-          # The timestamp is in the format: "Last change: YYYY Month DD"
-          if git diff doc/ | grep -E '^\+.*Last change:' > /dev/null && \
-             git diff doc/ | grep -E '^-.*Last change:' > /dev/null && \
-             [ $(git diff doc/ | grep -E '^[\+\-]' | grep -v -E '[\+\-].*Last change:' | wc -l) -eq 0 ]; then
-            echo "has_changes=false" >> $GITHUB_OUTPUT
-            echo "Only timestamp changed, ignoring"
-          else
-            echo "has_changes=true" >> $GITHUB_OUTPUT
-            echo "Documentation has meaningful changes"
-          fi
+          echo "has_changes=true" >> $GITHUB_OUTPUT
+          echo "Documentation has meaningful changes"
         fi
