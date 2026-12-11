@@ -40,7 +40,7 @@ function range.new(start, stop, range_type)
   assert(type(stop) == "table", "stop must be a Location")
   assert(start <= stop, "start must be less than or equal to start")
 
-  local self = vim.iter({ start:totable(), stop:totable() }):flatten():totable()
+  local self = vim.list_extend(start:totable(), stop:totable())
 
   return setmetatable(self, {
     __index = function(t, k)

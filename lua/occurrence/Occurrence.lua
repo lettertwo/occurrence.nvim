@@ -444,6 +444,7 @@ function Occurrence:matches(range, count, patterns)
 
   ---@type occurrence.PatternMatchState[]
   local pattern_matchers = vim.iter(ipairs(patterns)):fold({}, function(acc, _, pattern)
+    ---@cast pattern string
     ---@class occurrence.PatternMatchState
     local match_state = {
       ---@type string

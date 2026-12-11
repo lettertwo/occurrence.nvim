@@ -37,7 +37,8 @@ function cursor.move(location)
   -- NOTE: not using `vim.api.nvim_win_set_cursor()`
   -- because it triggers scrolling (to keep the cursor in view),
   -- which we don't want when moving cursors around for operating on occurrences.
-  vim.fn.setpos(".", vim.iter({ 0, location:to_pos(), 0 }):flatten():totable())
+  local pos = location:to_pos()
+  vim.fn.setpos(".", { 0, pos[1], pos[2], 0 })
 end
 
 return cursor
