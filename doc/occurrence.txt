@@ -1,5 +1,5 @@
 *occurrence.txt*
-                          For NVIM >= 0.10.0    Last change: 2026 September 03
+                           For NVIM >= 0.10.0    Last change: 2026 December 10
 
 ==============================================================================
 Table of Contents                               *occurrence-table-of-contents*
@@ -14,6 +14,7 @@ Table of Contents                               *occurrence-table-of-contents*
 5. Configuration                                    |occurrence-configuration|
   - Keymaps                                 |occurrence-configuration-keymaps|
   - Operators                             |occurrence-configuration-operators|
+  - Disposing after operators|occurrence-configuration-disposing-after-operators|
   - Highlights                           |occurrence-configuration-highlights|
   - Statusline Integration   |occurrence-configuration-statusline-integration|
 6. Usage Examples                                  |occurrence-usage-examples|
@@ -106,7 +107,7 @@ on the same set of marks — restore it globally:
 
 You can also opt out for individual operators, or flip the decision for a
 single operator at runtime with the `toggle_dispose` action. See
-|occurrence-disposing-after-operators|.
+|occurrence-configuration-disposing-after-operators|.
 
 
 ==============================================================================
@@ -130,8 +131,8 @@ You can enter 'occurrence mode' to mark occurrences and then operate on them:
 
 By default, occurrence mode exits automatically once the operator completes. If
 you’d rather keep it active to chain more operators, see
-|occurrence-disposing-after-operators|. You can always press `<Esc>` to exit
-occurrence mode manually.
+|occurrence-configuration-disposing-after-operators|. You can always press
+`<Esc>` to exit occurrence mode manually.
 
 Marking occurrences can be done in several ways:
 
@@ -162,8 +163,8 @@ Or, you can use visual mode:
 
 By default, occurrence mode exits automatically after the operator completes.
 To keep it active for chaining further operations, set `dispose_after_operator
-= false` (see |occurrence-disposing-after-operators|). You can also press
-`<Esc>` at any time to exit occurrence mode and clear all marks.
+= false` (see |occurrence-configuration-disposing-after-operators|). You can
+also press `<Esc>` at any time to exit occurrence mode and clear all marks.
 
 
 OPERATOR-PENDING MODE           *occurrence-quick-start-operator-pending-mode*
@@ -205,7 +206,7 @@ The plugin works with zero configuration but can be customized through
       --
       -- Defaults to `true`.
       default_keymaps = true,
-    
+
       -- Whether to include default operator support.
       -- (c, d, y, p, gp, <, >, =, gu, gU, g~)
       --
@@ -214,7 +215,7 @@ The plugin works with zero configuration but can be customized through
       --
       -- Defaults to `true`.
       default_operators = true,
-    
+
       -- Whether to exit occurrence mode after an operator completes.
       --
       -- When `true`, occurrence mode is disposed once any operator finishes,
@@ -231,7 +232,7 @@ The plugin works with zero configuration but can be customized through
       --
       -- Defaults to `true`.
       dispose_after_operator = true,
-    
+
       -- A table defining keymaps that will be active in occurrence mode.
       -- Each key is a string representing the keymap, and each value is either:
       --   - a string representing the name of a built-in API action,
@@ -249,7 +250,7 @@ The plugin works with zero configuration but can be customized through
         ["<C-c>"] = "deactivate",           -- Exit occurrence mode
         ["<C-[>"] = "deactivate",           -- Exit occurrence mode
       },
-    
+
       -- A table defining operators that can be modified to operate on occurrences.
       -- These operators will also be active as keymaps in occurrence mode.
       -- Each key is a string representing either the operator key or
@@ -313,18 +314,18 @@ You can disable default keymaps and set up custom ones:
         ["q"] = "deactivate",  -- Exit occurrence mode
       },
     })
-    
+
     -- Set up custom keymaps using <Plug> mappings
     vim.keymap.set("n", "<leader>o", "<Plug>(OccurrenceMark)")
-    
+
     -- Or using the `:Occurrence` command:
     vim.keymap.set("v", "<C-o>", "<cmd>Occurrence toggle<CR>")
-    
+
     -- Or using Lua API:
     vim.keymap.set("o", "<C-o>", function()
       require('occurrence').modify_operator()
     end)
-    
+
     -- Set up custom keymaps on occurrence activation.
     -- These keymaps will be buffer-local and active only in occurrence mode.
     vim.api.nvim_create_autocmd("User", {
@@ -385,7 +386,7 @@ Similarly to keymaps, you can disable default operators and set up custom ones.
 For more on defining custom operators, see |occurrence-custom-operators|.
 
 
-DISPOSING AFTER OPERATORS ~
+DISPOSING AFTER OPERATORS *occurrence-configuration-disposing-after-operators*
 
 By default, occurrence mode exits as soon as an operator completes
 (`dispose_after_operator = true`). Individual operators can override this with
@@ -413,8 +414,8 @@ Resolution order is: per-operator value, then the global option, then the
 default of `true`.
 
 To flip the decision for just the next operator at runtime, use the
-`toggle_dispose` action (see |occurrence-actions|). It has no default keymap;
-bind it via `<Plug>(OccurrenceToggleDispose)` if you want it:
+`toggle_dispose` action (see |occurrence-api-reference-actions|). It has no
+default keymap; bind it via `<Plug>(OccurrenceToggleDispose)` if you want it:
 
 >lua
     vim.keymap.set({ "n", "v" }, "<leader>od", "<Plug>(OccurrenceToggleDispose)")
@@ -459,7 +460,7 @@ using the `status()` API:
         return package.loaded["occurrence"] ~= nil
       end,
     }
-    
+
     require('lualine').setup({
       sections = {
         lualine_c = { 'filename', occurrence_status },
@@ -490,7 +491,7 @@ Change only some occurrences of a word:
     " Buffer: The quick brown fox jumps over the lazy dog.
     "         The fox is quick and the dog is lazy.
     "         Another fox and dog appear here.
-    
+
     go          " Mark all occurrences of 'fox' (cursor on first 'fox')
     n           " Navigate to next occurrence (line 2)
     gx          " Unmark this one (skip it)
@@ -498,7 +499,7 @@ Change only some occurrences of a word:
     cip         " 'c'hange marked occurrences 'i'n 'p'aragraph
     wolf        " Type replacement
     <Esc>       " Exit and clear marks
-    
+
     " Result: 'fox' on lines 1 and 3 changed to 'wolf', line 2 unchanged
 <
 
@@ -511,11 +512,11 @@ Mark occurrences from last search pattern:
     " Buffer: The quick brown fox jumps over the lazy dog.
     "         The fox is quick and the dog is lazy.
     "         Another fox and dog appear here.
-    
+
     /\<...\>    " Search for 3-letter words (the, fox, the, dog, and)
     go          " Mark all occurrences matching the search pattern
     gggUG       " Uppercase all marked occurrences: 'gg' to start, 'gU' uppercase, 'G' to end
-    
+
     " Result: THE quick brown FOX jumps over THE lazy DOG.
     "         THE FOX is quick AND THE DOG is lazy.
     "         Another FOX AND DOG appear here.
@@ -531,14 +532,14 @@ Mark different words and edit them together:
     "         foo and bar together
     "         only foo here
     "         only bar there
-    
+
     go          " Mark all 'foo' occurrences (cursor on first 'foo')
     j2w         " Move cursor to 'bar' on line 2
     ga          " Mark all 'bar' occurrences as well
     cip         " 'c'hange all marked occurrences 'i'n 'p'aragraph
     test<CR>    " Type replacement
     <Esc>       " Exit
-    
+
     " Result: test is here and test is there
     "         test and test together
     "         only test here
@@ -553,14 +554,14 @@ Yank marked occurrences and paste at different locations:
 >vim
     " Buffer: SOURCE SOURCE SOURCE
     "         dest dest dest
-    
+
     go          " Mark 'SOURCE' occurrences (cursor on first SOURCE)
     y$          " Yank all marked occurrences to end of line
     <Esc>       " Exit occurrence mode
     j^          " Move to line 2, first column
     go          " Mark all 'dest' occurrences
     p$          " Put yanked content at all marked locations
-    
+
     " Result: Multi-line content replaces each dest
     "         Each dest becomes: SOURCE
     "                            SOURCE
@@ -577,18 +578,18 @@ refactoring or batch renaming with distinct values.
 >vim
     " Buffer: alpha foo beta bar gamma bat
     "         foo dest bar dest bat dest
-    
+
     " 1. Mark and yank source values using search pattern
     /\(alpha\|beta\|gamma\)<CR>  " Search for the three values
     go                           " Mark all matching occurrences
     Vy                           " Yank marked values (creates "alpha\nbeta\ngamma")
     <Esc>                        " Exit occurrence mode
-    
+
     " 2. Distribute values to destinations
     /\(foo\|bar\|bat\)<CR>       " Search for the three dest values
     go                           " Mark all matching occurrences
     jVgp                         " Move to line2 and Distribute - cycles through yanked lines
-    
+
     " Result: alpha foo beta bar gamma bat
     "         alpha dest beta dest gamma dest
     " (Each dest gets a different value: first->alpha, second->beta, third->gamma)
@@ -653,12 +654,12 @@ sub-tables, so you can enumerate them without filtering the flat table:
 
 >lua
     local api = require("occurrence.api")
-    
+
     for name, config in pairs(api.operators) do
       -- name: e.g. "change", "delete", "yank", ...
       -- config: the occurrence.OperatorConfig descriptor
     end
-    
+
     for name, config in pairs(api.actions) do
       -- name: e.g. "mark", "toggle", "deactivate", "toggle_dispose", ...
     end
@@ -1014,7 +1015,7 @@ Triggered when occurrence mode is activated in a buffer.
           occurrence.keymap:set("n", "<leader>a", function()
             assert(require("occurrence").get()):mark_all()
           end, { desc = "Mark all occurrences" })
-    
+
           occurrence.keymap:set("n", "<leader>x", function()
             assert(require("occurrence").get()):unmark_all()
           end, { desc = "Unmark all occurrences" })

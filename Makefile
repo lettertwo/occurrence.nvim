@@ -1,5 +1,8 @@
 PROJECT_NAME := occurrence
 NVIM_VERSION := 0.10.0
+# Keep in sync with the version in .github/actions/docs-check/action.yml.
+PANVIMDOC_VERSION := v6.2.0
+PANVIMDOC := ./vendor/panvimdoc-$(PANVIMDOC_VERSION)/panvimdoc.sh
 LUA_PATH := './lua_modules/share/lua/5.1/?.lua;./lua_modules/share/lua/5.1/?/init.lua;;'
 LUA_CPATH := './lua_modules/lib/lua/5.1/?.so;;'
 
@@ -9,11 +12,11 @@ LUA_CPATH := './lua_modules/lib/lua/5.1/?.so;;'
 	@luarocks config --scope project lua_version 5.1
 	@luarocks install $*
 
-./vendor/panvimdoc/panvimdoc.sh:
+$(PANVIMDOC):
 	@mkdir -p $(@D)
-	@git clone git@github.com:kdheepak/panvimdoc.git $(@D)
+	@git -c advice.detachedHead=false clone --depth 1 --branch $(PANVIMDOC_VERSION) https://github.com/kdheepak/panvimdoc.git $(@D)
 
-./doc/%.txt: ./vendor/panvimdoc/panvimdoc.sh README.md Makefile
+./doc/%.txt: $(PANVIMDOC) README.md Makefile
 	@mkdir -p $(@D)
 	@$< --project-name "$*" --input-file "$(word 2,$^)" --vim-version "NVIM >= $(NVIM_VERSION)"
 

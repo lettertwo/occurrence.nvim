@@ -49,13 +49,13 @@ describe("User event tests", function()
       feedkeys("q")
       assert.is_not_nil(require("occurrence").get(bufnr), "Occurrence instance should be created")
       assert.spy(callback).was_called(1)
-      assert.spy(callback).was_called_with(match.same({
+      assert.spy(callback).was_called_with(match.same(util.event_args({
         event = "User",
         match = "OccurrenceCreate",
         file = "OccurrenceCreate",
         buf = bufnr,
         id = listener_id,
-      }))
+      })))
 
       feedkeys("q")
       assert.spy(callback).was_called(1)
@@ -67,13 +67,13 @@ describe("User event tests", function()
       require("occurrence.Occurrence").get(bufnr)
       assert.is_not_nil(require("occurrence").get(bufnr), "Occurrence instance should be created")
       assert.spy(callback).was_called(2)
-      assert.spy(callback).was_called_with(match.same({
+      assert.spy(callback).was_called_with(match.same(util.event_args({
         event = "User",
         match = "OccurrenceCreate",
         file = "OccurrenceCreate",
         buf = bufnr,
         id = listener_id,
-      }))
+      })))
 
       -- Dispose occurrence
       require("occurrence.Occurrence").del(bufnr)
@@ -105,13 +105,13 @@ describe("User event tests", function()
       feedkeys("q")
       assert.is_not_nil(require("occurrence").get(bufnr), "Occurrence instance should be created")
       assert.spy(callback).was_called(1)
-      assert.spy(callback).was_called_with(match.same({
+      assert.spy(callback).was_called_with(match.same(util.event_args({
         event = "User",
         match = "OccurrenceActivate",
         file = "OccurrenceActivate",
         buf = bufnr,
         id = listener_id,
-      }))
+      })))
 
       feedkeys("q")
       assert.spy(callback).was_called(1)
@@ -147,23 +147,23 @@ describe("User event tests", function()
       feedkeys("q")
       assert.is_not_nil(require("occurrence").get(bufnr), "Occurrence instance should be created")
       assert.spy(callback).was_called(1)
-      assert.spy(callback).was_called_with(match.same({
+      assert.spy(callback).was_called_with(match.same(util.event_args({
         event = "User",
         match = "OccurrenceUpdate",
         file = "OccurrenceUpdate",
         buf = bufnr,
         id = listener_id,
-      }))
+      })))
 
       feedkeys("q")
       assert.spy(callback).was_called(1)
-      assert.spy(callback).was_called_with(match.same({
+      assert.spy(callback).was_called_with(match.same(util.event_args({
         event = "User",
         match = "OccurrenceUpdate",
         file = "OccurrenceUpdate",
         buf = bufnr,
         id = listener_id,
-      }))
+      })))
 
       feedkeys("<Esc>")
       assert.is_nil(require("occurrence").get(bufnr), "Occurrence instance should be removed after escaping")
@@ -190,36 +190,36 @@ describe("User event tests", function()
       feedkeys("q")
       assert.is_not_nil(require("occurrence").get(bufnr), "Occurrence instance should be created")
       assert.spy(callback).was_called(1)
-      assert.spy(callback).was_called_with(match.same({
+      assert.spy(callback).was_called_with(match.same(util.event_args({
         event = "User",
         match = "OccurrenceUpdate",
         file = "OccurrenceUpdate",
         buf = bufnr,
         id = listener_id,
-      }))
+      })))
 
       feedkeys("n") -- move to next occurrence
       assert.spy(callback).was_called(1)
 
       feedkeys("Q") -- unmark
       assert.spy(callback).was_called(2)
-      assert.spy(callback).was_called_with(match.same({
+      assert.spy(callback).was_called_with(match.same(util.event_args({
         event = "User",
         match = "OccurrenceUpdate",
         file = "OccurrenceUpdate",
         buf = bufnr,
         id = listener_id,
-      }))
+      })))
 
       feedkeys("t") -- toggle (should mark again)
       assert.spy(callback).was_called(3)
-      assert.spy(callback).was_called_with(match.same({
+      assert.spy(callback).was_called_with(match.same(util.event_args({
         event = "User",
         match = "OccurrenceUpdate",
         file = "OccurrenceUpdate",
         buf = bufnr,
         id = listener_id,
-      }))
+      })))
 
       feedkeys("q") -- should not add a new mark (already marked)
       assert.spy(callback).was_called(3)
@@ -251,13 +251,13 @@ describe("User event tests", function()
       feedkeys("<Esc>")
       assert.is_nil(require("occurrence").get(bufnr), "Occurrence instance should be removed after escaping")
       assert.spy(callback).was_called(1)
-      assert.spy(callback).was_called_with(match.same({
+      assert.spy(callback).was_called_with(match.same(util.event_args({
         event = "User",
         match = "OccurrenceDispose",
         file = "OccurrenceDispose",
         buf = bufnr,
         id = listener_id,
-      }))
+      })))
 
       -- Create occurrence directly
       require("occurrence.Occurrence").get(bufnr)
@@ -267,13 +267,13 @@ describe("User event tests", function()
       require("occurrence.Occurrence").del(bufnr)
       assert.is_nil(require("occurrence").get(bufnr), "Occurrence instance should be removed after escaping")
       assert.spy(callback).was_called(2)
-      assert.spy(callback).was_called_with(match.same({
+      assert.spy(callback).was_called_with(match.same(util.event_args({
         event = "User",
         match = "OccurrenceDispose",
         file = "OccurrenceDispose",
         buf = bufnr,
         id = listener_id,
-      }))
+      })))
     end)
   end)
 end)
